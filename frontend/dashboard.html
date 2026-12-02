@@ -3,577 +3,462 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="DEEPFOG — Fleet Operations / Tactical Mine Haul Radar & Open-Pit Topography. Real-time multi-vehicle fleet intelligence for open-pit mine safety.">
-    <meta name="robots" content="noindex, nofollow">
-    <title>DEEPFOG — Fleet Operations | Tactical Mine Haul Radar & Open-Pit Topography</title>
+    <meta name="description" content="DEEPFOG — 3D Satellite Mine Operations & Voice-Guided Fleet Safety Control Room.">
+    <title>DEEPFOG — 3D Satellite Control Room &amp; Fleet Safety</title>
 
-    <meta name="theme-color" content="#020508">
+    <meta name="theme-color" content="#050811">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="manifest" href="manifest.json">
 
-    <!-- Offline Local Fonts -->
+    <!-- Fonts (Local Offline-First) -->
     <link rel="stylesheet" href="fonts/fonts.css">
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="dashboard-page-body">
 
-<!-- =========================================================
-     PROTOTYPE DISCLAIMER STRIP
-     ========================================================= -->
-<div class="proto-strip" id="protoStrip" role="alert">
-    <span class="blink">⚠</span>
-    <span>PROTOTYPE / DEMONSTRATION — Simulated sensor data · Safe-speed recommendations are DRIVER ADVISORY ONLY · Not deployed in a real mine</span>
-    <span class="blink">⚠</span>
-</div>
+    <!-- Top Dashboard Header -->
+    <header class="dash-header" role="banner">
+        <div class="dash-header-left">
+            <a href="index.html" class="dash-back-btn" title="Return to Home Page" aria-label="Back to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Home</span>
+            </a>
 
-<!-- =========================================================
-     TOP HEADER
-     ========================================================= -->
-<header class="app-header" id="appHeader" role="banner">
-
-    <!-- Brand -->
-    <div class="header-brand">
-        <svg class="brand-radar" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <circle cx="20" cy="20" r="18" stroke="#00d4ff" stroke-width="1" opacity="0.3"/>
-            <circle cx="20" cy="20" r="13" stroke="#00d4ff" stroke-width="1" opacity="0.4"/>
-            <circle cx="20" cy="20" r="8"  stroke="#00d4ff" stroke-width="1" opacity="0.5"/>
-            <circle cx="20" cy="20" r="3"  fill="#00d4ff" opacity="0.9"/>
-            <!-- Sweep line -->
-            <line x1="20" y1="20" x2="20" y2="3" stroke="#00d4ff" stroke-width="1.5" opacity="0.7">
-                <animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="3s" repeatCount="indefinite"/>
-            </line>
-            <!-- Ping blip -->
-            <circle cx="28" cy="14" r="1.5" fill="#00e676" opacity="0.8">
-                <animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/>
-            </circle>
-        </svg>
-        <div class="brand-title">
-            <span class="brand-name">DEEP FOG</span>
-            <span class="brand-sub">MISSION CONTROL</span>
-        </div>
-    </div>
-
-    <div class="header-divider"></div>
-
-    <!-- Sector Info -->
-    <div class="header-sector">
-        <span class="hs-title">Pit Sector #4 — Fleet Intelligence &amp; Dynamic Risk</span>
-        <span class="hs-sub">Open-Pit Topography · Tactical Mine Haul Radar</span>
-    </div>
-
-    <div class="header-divider"></div>
-
-    <!-- Status Row -->
-    <div class="header-status-row">
-        <div class="hsr-item">
-            <span class="hsr-label">Fleet Active</span>
-            <span class="hsr-value green" id="hdrFleetActive">3 Trucks</span>
-        </div>
-        <div class="hsr-item">
-            <span class="hsr-label">Atmosphere</span>
-            <span class="hsr-value amber" id="hdrAtmosphere">Moderate Fog (38% VIS)</span>
-        </div>
-        <div class="hsr-item">
-            <span class="hsr-label">V2V Mesh</span>
-            <span class="hsr-value green" id="hdrV2V">ONLINE</span>
-        </div>
-        <div class="hsr-item">
-            <span class="hsr-label">Fleet Risk</span>
-            <span class="hsr-value" id="hdrRisk">—</span>
-        </div>
-        <div class="hsr-item">
-            <span class="hsr-label">Uptime</span>
-            <span class="hsr-value cyan mono" id="hdrUptime">00:00:00</span>
-        </div>
-    </div>
-
-    <div class="header-right">
-        <!-- Fog condition selector -->
-        <div class="fog-selector" title="Current visibility condition">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6"><path d="M3 15h4l3-9 4 18 3-9h4"/></svg>
-            <select id="fogConditionSelect" aria-label="Fog condition">
-                <option value="CLEAR">Clear (100% VIS)</option>
-                <option value="LIGHT">Light Fog (70% VIS)</option>
-                <option value="MODERATE" selected>Moderate Fog (38% VIS)</option>
-                <option value="DENSE">Dense Pit Fog (15% VIS)</option>
-                <option value="ZERO">Zero Visibility</option>
-            </select>
-        </div>
-
-        <!-- V2V Badge -->
-        <div class="v2v-badge" id="v2vMeshBadge">
-            <span class="pulse-dot"></span>
-            V2V MESH
-        </div>
-
-        <!-- Data mode -->
-        <div class="conn-badge sim" id="connBadge">
-            <span class="dot"></span>
-            <span id="connLabel">SIMULATION</span>
-        </div>
-
-        <!-- UTC Clock -->
-        <div class="header-clock">
-            <span class="clock-utc-label">UTC</span>
-            <span class="clock-time" id="headerClock">--:--:--</span>
-        </div>
-    </div>
-
-</header>
-
-<!-- =========================================================
-     MAIN PAGE BODY
-     ========================================================= -->
-<div class="page-body" id="pageBody">
-
-    <!-- =====================================================
-         MAIN DASHBOARD — 3-COLUMN GRID
-         ===================================================== -->
-    <div class="dashboard-layout" id="dashboardLayout">
-
-        <!-- ================================================
-             LEFT COLUMN — ACTIVE HAUL TRUCKS
-             ================================================ -->
-        <div class="left-col">
-
-            <!-- Fleet Panel -->
-            <div class="panel fleet-panel" id="fleetPanel">
-                <div class="panel-header">
-                    <h2 class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="23 8 16 12 16 4"/></svg>
-                        Active Haul Trucks (3)
-                    </h2>
-                    <span class="panel-badge online">FLEET ONLINE</span>
+            <div class="dash-brand-block">
+                <div class="dash-brand-row">
+                    <div class="dash-badge">DF</div>
+                    <span class="dash-title-text">DEEP <span>FOG</span></span>
+                    <span class="mission-control-pill">3D CONTROL ROOM</span>
                 </div>
-                <div class="panel-body" id="fleetBody">
-
-                    <!-- DF-01 -->
-                    <div class="truck-card selected risk-low" id="truckCard-DF-01" data-truck="DF-01" role="button" tabindex="0" aria-label="Truck DF-01 details">
-                        <div class="truck-card-header">
-                            <span class="truck-id">DF-01</span>
-                            <span class="truck-risk-badge LOW" id="truckRisk-DF-01">LOW RISK</span>
-                        </div>
-                        <div class="truck-type-name" id="truckType-DF-01">CAT 797F (240t) · LOADED</div>
-                        <div class="truck-telemetry">
-                            <div class="tt-row">
-                                <span class="tt-label">Speed</span>
-                                <span class="tt-value cyan" id="truckSpeed-DF-01">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Safe</span>
-                                <span class="tt-value green" id="truckSafe-DF-01">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Radar Dist</span>
-                                <span class="tt-value" id="truckRadar-DF-01">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Clearance</span>
-                                <span class="tt-value" id="truckClear-DF-01">—</span>
-                            </div>
-                        </div>
-                        <div class="truck-speed-bar">
-                            <div class="tsb-label-row">
-                                <span class="tsb-label">Speed vs Safe</span>
-                                <span class="tsb-vals mono" id="truckSpeedVals-DF-01">0 / 0 km/h</span>
-                            </div>
-                            <div class="tsb-track">
-                                <div class="tsb-current" id="truckBar-DF-01" style="width:0%"></div>
-                                <div class="tsb-safe-marker" id="truckSafeMarker-DF-01" style="left:0%"></div>
-                            </div>
-                        </div>
-                        <div class="tt-row" style="margin-top:4px">
-                            <span class="tt-label">Location</span>
-                            <span class="tt-value cyan" id="truckLoc-DF-01" style="font-size:8px">—</span>
-                        </div>
-                    </div>
-
-                    <!-- DF-02 -->
-                    <div class="truck-card risk-high" id="truckCard-DF-02" data-truck="DF-02" role="button" tabindex="0" aria-label="Truck DF-02 details">
-                        <div class="truck-card-header">
-                            <span class="truck-id">DF-02</span>
-                            <span class="truck-risk-badge HIGH" id="truckRisk-DF-02">HIGH RISK</span>
-                        </div>
-                        <div class="truck-type-name" id="truckType-DF-02">Komatsu 930E · EMPTY</div>
-                        <div class="truck-telemetry">
-                            <div class="tt-row">
-                                <span class="tt-label">Speed</span>
-                                <span class="tt-value cyan" id="truckSpeed-DF-02">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Safe</span>
-                                <span class="tt-value green" id="truckSafe-DF-02">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Radar Dist</span>
-                                <span class="tt-value" id="truckRadar-DF-02">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Clearance</span>
-                                <span class="tt-value" id="truckClear-DF-02">—</span>
-                            </div>
-                        </div>
-                        <div class="truck-speed-bar">
-                            <div class="tsb-label-row">
-                                <span class="tsb-label">Speed vs Safe</span>
-                                <span class="tsb-vals mono" id="truckSpeedVals-DF-02">0 / 0 km/h</span>
-                            </div>
-                            <div class="tsb-track">
-                                <div class="tsb-current" id="truckBar-DF-02" style="width:0%"></div>
-                                <div class="tsb-safe-marker" id="truckSafeMarker-DF-02" style="left:0%"></div>
-                            </div>
-                        </div>
-                        <div class="tt-row" style="margin-top:4px">
-                            <span class="tt-label">Location</span>
-                            <span class="tt-value cyan" id="truckLoc-DF-02" style="font-size:8px">—</span>
-                        </div>
-                    </div>
-
-                    <!-- DF-03 -->
-                    <div class="truck-card risk-low" id="truckCard-DF-03" data-truck="DF-03" role="button" tabindex="0" aria-label="Truck DF-03 details">
-                        <div class="truck-card-header">
-                            <span class="truck-id">DF-03</span>
-                            <span class="truck-risk-badge LOW" id="truckRisk-DF-03">LOW RISK</span>
-                        </div>
-                        <div class="truck-type-name" id="truckType-DF-03">BelAZ 75710 · LOADING</div>
-                        <div class="truck-telemetry">
-                            <div class="tt-row">
-                                <span class="tt-label">Speed</span>
-                                <span class="tt-value cyan" id="truckSpeed-DF-03">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Safe</span>
-                                <span class="tt-value green" id="truckSafe-DF-03">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Radar Dist</span>
-                                <span class="tt-value" id="truckRadar-DF-03">—</span>
-                            </div>
-                            <div class="tt-row">
-                                <span class="tt-label">Clearance</span>
-                                <span class="tt-value" id="truckClear-DF-03">—</span>
-                            </div>
-                        </div>
-                        <div class="truck-speed-bar">
-                            <div class="tsb-label-row">
-                                <span class="tsb-label">Speed vs Safe</span>
-                                <span class="tsb-vals mono" id="truckSpeedVals-DF-03">0 / 0 km/h</span>
-                            </div>
-                            <div class="tsb-track">
-                                <div class="tsb-current" id="truckBar-DF-03" style="width:0%"></div>
-                                <div class="tsb-safe-marker" id="truckSafeMarker-DF-03" style="left:0%"></div>
-                            </div>
-                        </div>
-                        <div class="tt-row" style="margin-top:4px">
-                            <span class="tt-label">Location</span>
-                            <span class="tt-value cyan" id="truckLoc-DF-03" style="font-size:8px">—</span>
-                        </div>
-                    </div>
-
-                </div><!-- /fleetBody -->
-            </div><!-- /fleetPanel -->
-
-        </div><!-- /left-col -->
-
-        <!-- ================================================
-             CENTER COLUMN — TACTICAL MINE HAUL RADAR
-             ================================================ -->
-        <div class="center-col">
-
-            <div class="panel radar-panel" id="radarPanel" style="flex:1;min-height:0;">
-                <div class="panel-header">
-                    <h2 class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="6"/></svg>
-                        Tactical Mine Haul Radar &amp; Open-Pit Topography
-                    </h2>
-                    <div class="radar-panel-header-extra">
-                        <span class="radar-status-item"><span class="dot green"></span>77 GHz FMCW</span>
-                        <span class="radar-status-item"><span class="dot cyan"></span>V2V Broadcasts</span>
-                        <span class="panel-badge sim" id="radarModeBadge">DEMO</span>
-                    </div>
-                </div>
-                <div class="radar-canvas-wrapper">
-                    <canvas id="radarCanvas" aria-label="Tactical mine haul radar and open-pit topography map"></canvas>
-                </div>
-                <div class="radar-legend">
-                    <span class="rl-item"><span class="rl-dot df01"></span>DF-01</span>
-                    <span class="rl-item"><span class="rl-dot df02"></span>DF-02</span>
-                    <span class="rl-item"><span class="rl-dot df03"></span>DF-03</span>
-                    <span class="rl-item"><span class="rl-dot fog" style="border-radius:0;width:12px;height:6px;"></span>Fog Zone</span>
-                    <span class="rl-item"><span class="rl-v2v"></span>V2V Range</span>
-                    <span class="rl-item"><span class="rl-line" style="border-color:rgba(255,100,0,0.6);"></span>Road Edge</span>
-                    <span class="rl-item"><span class="rl-line" style="border-color:rgba(200,200,255,0.3);"></span>Sector</span>
-                </div>
-            </div>
-
-        </div><!-- /center-col -->
-
-        <!-- ================================================
-             RIGHT COLUMN — CAB FEED + TELEMETRY
-             ================================================ -->
-        <div class="right-col">
-
-            <!-- Selected Cab Feed: DF-02 -->
-            <div class="panel cam-panel" id="camPanel">
-                <div class="panel-header">
-                    <h2 class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="15" height="10" rx="2"/><polyline points="22 7 22 17 17 17"/></svg>
-                        Selected Cab Feed: <span id="camFeedVehicle" style="color:var(--cyan);margin-left:4px;">DF-02</span>
-                    </h2>
-                    <span class="panel-badge sim">ESP32-CAM2</span>
-                </div>
-                <div class="cam-feed-area">
-                    <canvas id="camCanvas" aria-label="ESP32-CAM road view with road-edge detection"></canvas>
-                    <div class="cam-overlay-labels">
-                        <span class="cam-label" id="roadEdgeLabel">ROAD-EDGE DETECTION</span>
-                        <span class="cam-label warn" id="camObstacleLabel">OBSTACLE: MONITORING</span>
-                    </div>
-                    <div class="cam-rec">
-                        <span class="dot"></span>REC
-                    </div>
-                    <div class="cam-demo-tag">DEMO / SIMULATION</div>
-                </div>
-                <div class="cam-radar-bar">
-                    <div class="crb-item">
-                        <span class="crb-label">Radar Dist</span>
-                        <span class="crb-value" id="camRadarDist">—</span>
-                    </div>
-                    <div class="crb-item">
-                        <span class="crb-label">Road Edge</span>
-                        <span class="crb-value" id="camRoadEdge">CLEAR</span>
-                    </div>
-                    <div class="crb-item">
-                        <span class="crb-label">Confidence</span>
-                        <span class="crb-value" id="camConfidence">—</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recommended Safe Speed -->
-            <div class="panel speed-panel" id="speedPanel">
-                <div class="panel-header">
-                    <h2 class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        Recommended Safe Speed vs Current
-                    </h2>
-                    <span class="panel-badge warning">DRIVER ADVISORY</span>
-                </div>
-                <div class="speed-body">
-                    <div class="speed-row">
-                        <div class="speed-box">
-                            <span class="sb-label">Current Speed</span>
-                            <span class="sb-value danger-val" id="speedCurrent">—</span>
-                            <span class="sb-unit">km/h</span>
-                        </div>
-                        <div class="speed-box recommended">
-                            <span class="sb-label">Recommended</span>
-                            <span class="sb-value recommended-val" id="speedRecommended">—</span>
-                            <span class="sb-unit">km/h</span>
-                        </div>
-                    </div>
-                    <div class="braking-row">
-                        <div class="brake-item">
-                            <span class="brake-label">Braking Dist</span>
-                            <span class="brake-value" id="brakingDist">—</span>
-                        </div>
-                        <div class="brake-item">
-                            <span class="brake-label">Stopping Dist</span>
-                            <span class="brake-value" id="stoppingDist">—</span>
-                        </div>
-                        <div class="brake-item">
-                            <span class="brake-label">Reaction Time</span>
-                            <span class="brake-value" id="reactionTime">2.5s</span>
-                        </div>
-                    </div>
-                    <div class="speed-reason">
-                        <div class="speed-reason-title">Reason</div>
-                        <div class="speed-reason-list" id="speedReasonList">
-                            <span class="srl-item">Awaiting sensor data...</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- MPU6050 IMU Inclinometer -->
-            <div class="panel imu-panel" id="imuPanel">
-                <div class="panel-header">
-                    <h2 class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                        MPU6050 IMU Inclinometer
-                    </h2>
-                    <span class="panel-badge online" id="imuStatusBadge">ONLINE</span>
-                </div>
-                <div class="imu-body">
-                    <div class="imu-row">
-                        <div class="imu-item">
-                            <span class="imu-label">Pitch</span>
-                            <span class="imu-value" id="imuPitch">—</span>
-                        </div>
-                        <div class="imu-item">
-                            <span class="imu-label">Roll</span>
-                            <span class="imu-value" id="imuRoll">—</span>
-                        </div>
-                        <div class="imu-item">
-                            <span class="imu-label">Shock</span>
-                            <span class="imu-value" id="imuShock">—</span>
-                        </div>
-                    </div>
-                    <div class="imu-row">
-                        <div class="imu-item">
-                            <span class="imu-label">Accel X</span>
-                            <span class="imu-value" id="imuAccelX">—</span>
-                        </div>
-                        <div class="imu-item">
-                            <span class="imu-label">Accel Y</span>
-                            <span class="imu-value" id="imuAccelY">—</span>
-                        </div>
-                        <div class="imu-item">
-                            <span class="imu-label">Vibration</span>
-                            <span class="imu-value" id="imuVib">—</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Atmospheric Sensors -->
-            <div class="panel atmo-panel" id="atmoPanel">
-                <div class="panel-header">
-                    <h2 class="panel-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-                        Atmospheric Sensors
-                    </h2>
-                    <span class="panel-badge online">DF-02 ENV</span>
-                </div>
-                <div class="atmo-body">
-                    <div class="atmo-grid">
-                        <div class="atmo-item">
-                            <span class="atmo-label">Ambient Lux</span>
-                            <span class="atmo-value" id="atmoLux">—</span>
-                            <span class="atmo-unit">lux (LDR)</span>
-                            <div class="atmo-bar"><div class="atmo-bar-fill lux" id="atmoLuxBar" style="width:0%"></div></div>
-                        </div>
-                        <div class="atmo-item">
-                            <span class="atmo-label">Temperature</span>
-                            <span class="atmo-value" id="atmoTemp">—</span>
-                            <span class="atmo-unit">°C (DHT11)</span>
-                            <div class="atmo-bar"><div class="atmo-bar-fill temp" id="atmoTempBar" style="width:0%"></div></div>
-                        </div>
-                        <div class="atmo-item">
-                            <span class="atmo-label">Humidity</span>
-                            <span class="atmo-value" id="atmoHumidity">—</span>
-                            <span class="atmo-unit">% (DHT11)</span>
-                            <div class="atmo-bar"><div class="atmo-bar-fill hum" id="atmoHumBar" style="width:0%"></div></div>
-                        </div>
-                        <div class="atmo-item">
-                            <span class="atmo-label">Dust/Smoke</span>
-                            <span class="atmo-value" id="atmoGas">—</span>
-                            <span class="atmo-unit">ADC raw (MQ-2)</span>
-                            <div class="atmo-bar"><div class="atmo-bar-fill gas" id="atmoGasBar" style="width:0%"></div></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div><!-- /right-col -->
-
-    </div><!-- /dashboard-layout -->
-
-    <!-- =========================================================
-         BOTTOM ROW — V2V STREAM · BLACK BOX · ESP32 DIAG
-         ========================================================= -->
-    <div class="bottom-row" id="bottomRow">
-
-        <!-- Live V2V Radio Packet Stream -->
-        <div class="panel v2v-panel" id="v2vPanel">
-            <div class="panel-header">
-                <h2 class="panel-title">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5.636 18.364A9 9 0 1 1 18.364 5.636"/><path d="M8.464 15.536A5 5 0 1 1 15.536 8.464"/><circle cx="12" cy="12" r="1"/></svg>
-                    Live V2V Radio Packet Stream
-                </h2>
-                <span class="panel-badge online" id="v2vCountBadge">MESH ACTIVE</span>
-            </div>
-            <div class="v2v-list" id="v2vList" role="log" aria-live="polite" aria-label="V2V radio packets">
-                <!-- Populated by JS -->
+                <span class="dash-subtitle">Pit Sector #4 &bull; Satellite Map &amp; Voice Safety Engine</span>
             </div>
         </div>
 
-        <!-- Black Box Event Log -->
-        <div class="panel blackbox-panel" id="blackboxPanel">
-            <div class="panel-header">
-                <h2 class="panel-title">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
-                    Black Box Event Log
-                </h2>
-                <span class="panel-badge cyan" id="blackboxCountBadge">0 Events</span>
+        <div class="dash-header-center">
+            <div class="header-status-pill">
+                <span class="status-dot-green"></span>
+                <span class="hsp-label">FLEET:</span>
+                <span class="hsp-amber" id="hdrFleetCount">3 TRUCKS</span>
+                <span class="hsp-green">ACTIVE</span>
             </div>
-            <div class="blackbox-list" id="blackboxList" role="log" aria-live="polite" aria-label="Black box event log">
-                <!-- Populated by JS -->
+
+            <div class="header-status-pill">
+                <span class="hsp-label">VISIBILITY:</span>
+                <span class="hsp-amber" id="hdrAtmosphere">MODERATE FOG (38%)</span>
+            </div>
+
+            <div class="header-status-pill">
+                <span class="hsp-label">SOURCE:</span>
+                <span class="hsp-green" id="hdrDataSource">LIVE SIM</span>
+            </div>
+
+            <div class="mode-select-pill">
+                <span>👁️</span>
+                <select id="nightOpsSelect" aria-label="Visual Operations Mode">
+                    <option value="IR" selected>Night IR Mode</option>
+                    <option value="NORMAL">Daylight Satellite</option>
+                    <option value="THERMAL">Thermal View</option>
+                    <option value="MESH">V2V Mesh View</option>
+                </select>
             </div>
         </div>
 
-        <!-- Dual ESP32 Firmware Diagnostics -->
-        <div class="panel esp32-panel" id="esp32Panel">
-            <div class="panel-header">
-                <h2 class="panel-title">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4M8 3v4M2 11h20"/></svg>
-                    Dual ESP32 Firmware Diag
-                </h2>
-                <span class="panel-badge online">ONLINE</span>
-            </div>
-            <div class="esp32-body" id="esp32Body">
+        <div class="dash-header-right">
+            <button type="button" class="ctrl-btn-accessible accent" id="btnComponentsGuide" title="Simple explanation of sensors and hardware parts">
+                <span>🔧</span>
+                <span>Sensors &amp; Parts</span>
+            </button>
 
-                <!-- Main ESP32 -->
-                <div class="esp32-card" id="esp32MainCard">
-                    <div class="esp32-card-header">
-                        <span class="esp32-name">MAIN ESP32</span>
-                        <span class="esp32-status-badge online" id="esp32MainStatus">ONLINE</span>
+            <button type="button" class="ctrl-btn-accessible" id="dashTextSizeBtn" title="Change Text Size (Normal / Large / XL)" aria-label="Change Text Size">
+                <span>Aa</span>
+                <span id="dashTextSizeLabel">Large</span>
+            </button>
+
+            <div class="utc-clock-box">
+                <span id="utcClockTime">02:12:50</span>
+                <span class="utc-tag">UTC</span>
+            </div>
+
+            <button type="button" class="dash-icon-btn" id="dashSoundBtn" title="Toggle Audio &amp; Buzzer" aria-label="Sound">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            </button>
+
+            <button type="button" class="dash-icon-btn" id="dashThemeBtn" title="Switch Dark / Daylight Theme" aria-label="Theme">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+
+            <button type="button" class="dash-icon-btn" id="dashFullscreenBtn" title="Toggle Fullscreen" aria-label="Fullscreen">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Grid Layout -->
+    <main class="dash-grid-layout">
+
+        <!-- ========================================================
+             LEFT COLUMN: ACTIVE HAUL TRUCKS (3)
+             ======================================================== -->
+        <section class="dash-panel left-col-fleet" aria-label="Active Haul Trucks">
+            <div class="panel-header-simple">
+                <div class="phs-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
+                    <span>Haul Trucks (3)</span>
+                </div>
+                <span class="gps-badge">GPS L1/L5</span>
+            </div>
+
+            <!-- List of Haul Trucks -->
+            <div class="fleet-cards-panel" id="fleetCardsContainer">
+
+                <!-- Truck 1: DF-01 -->
+                <div class="truck-item-card" id="card-DF-01" data-truck="DF-01" tabindex="0" role="button" aria-label="Select Truck DF-01">
+                    <div class="tic-top-row">
+                        <div class="tic-identity">
+                            <span class="tic-status-dot dot-green"></span>
+                            <span>DF-01 CAT 797F (240t)</span>
+                        </div>
+                        <span class="risk-badge low">LOW RISK</span>
                     </div>
-                    <div class="esp32-sensors">
-                        <div class="es-row"><span class="es-sensor">GPS</span><span class="es-val ok" id="esp32GPS">OK — 8 sats</span></div>
-                        <div class="es-row"><span class="es-sensor">MPU6050</span><span class="es-val ok" id="esp32MPU">OK</span></div>
-                        <div class="es-row"><span class="es-sensor">mmWave Radar</span><span class="es-val ok" id="esp32Radar">OK — 77GHz</span></div>
-                        <div class="es-row"><span class="es-sensor">HC-SR04</span><span class="es-val ok" id="esp32HC">OK</span></div>
-                        <div class="es-row"><span class="es-sensor">DHT11</span><span class="es-val ok" id="esp32DHT">OK</span></div>
-                        <div class="es-row"><span class="es-sensor">LDR/MQ-2</span><span class="es-val ok" id="esp32EnvSensors">OK</span></div>
-                        <div class="es-row"><span class="es-sensor">V2V Comms</span><span class="es-val ok" id="esp32V2V">ACTIVE</span></div>
+                    <div class="tic-grid">
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Speed / Safe</span>
+                            <span class="tic-metric-val">34 / 38 km/h</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Obstacle Dist</span>
+                            <span class="tic-metric-val">86 m</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Road Margin</span>
+                            <span class="tic-metric-val">2.8 m</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Location</span>
+                            <span class="tic-metric-val">Ramp #2 Uphill</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- ESP32-CAM -->
-                <div class="esp32-card" id="esp32CamCard">
-                    <div class="esp32-card-header">
-                        <span class="esp32-name">ESP32-CAM</span>
-                        <span class="esp32-status-badge online" id="esp32CamStatus">ONLINE</span>
+                <!-- Truck 2: DF-02 -->
+                <div class="truck-item-card danger-alert active-selected" id="card-DF-02" data-truck="DF-02" tabindex="0" role="button" aria-label="Select Truck DF-02">
+                    <div class="tic-top-row">
+                        <div class="tic-identity">
+                            <span class="tic-status-dot dot-red"></span>
+                            <span>DF-02 Komatsu 930E</span>
+                        </div>
+                        <span class="risk-badge high">HIGH RISK</span>
                     </div>
-                    <div class="esp32-sensors">
-                        <div class="es-row"><span class="es-sensor">Camera</span><span class="es-val ok" id="esp32CamSensor">OK — 640×480</span></div>
-                        <div class="es-row"><span class="es-sensor">Road-Edge AI</span><span class="es-val ok" id="esp32RoadEdge">PROCESSING</span></div>
-                        <div class="es-row"><span class="es-sensor">Frame Rate</span><span class="es-val" id="esp32FPS">15 fps</span></div>
-                        <div class="es-row"><span class="es-sensor">Stream</span><span class="es-val ok" id="esp32Stream">ACTIVE</span></div>
+                    <div class="tic-grid">
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Speed / Safe</span>
+                            <span class="tic-metric-val alert-red">44 / 22 km/h</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Obstacle Dist</span>
+                            <span class="tic-metric-val alert-red">18 m ⚠️</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Road Margin</span>
+                            <span class="tic-metric-val alert-red">1.4 m</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Location</span>
+                            <span class="tic-metric-val">S-Curve Fog Zone</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Truck 3: DF-03 -->
+                <div class="truck-item-card" id="card-DF-03" data-truck="DF-03" tabindex="0" role="button" aria-label="Select Truck DF-03">
+                    <div class="tic-top-row">
+                        <div class="tic-identity">
+                            <span class="tic-status-dot dot-cyan"></span>
+                            <span>DF-03 BelAZ 75710</span>
+                        </div>
+                        <span class="risk-badge low">LOW RISK</span>
+                    </div>
+                    <div class="tic-grid">
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Speed / Safe</span>
+                            <span class="tic-metric-val">10 / 24 km/h</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Obstacle Dist</span>
+                            <span class="tic-metric-val">45 m</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Road Margin</span>
+                            <span class="tic-metric-val">3.4 m</span>
+                        </div>
+                        <div class="tic-metric">
+                            <span class="tic-metric-label">Location</span>
+                            <span class="tic-metric-val">Bench #4 Shovel</span>
+                        </div>
                     </div>
                 </div>
 
             </div>
-        </div>
 
-    </div><!-- /bottom-row -->
+            <!-- Emergency Intervention Footer -->
+            <div class="emergency-panel">
+                <span class="emergency-title">Fleet Emergency Controls</span>
+                <div class="emergency-actions-row">
+                    <button type="button" class="btn-emergency-slow" id="btnEmergencySlow" title="Slow down all trucks immediately">
+                        <span>🛑</span>
+                        <span>Slow All Fleet</span>
+                    </button>
+                    <button type="button" class="btn-resume-cruise" id="btnResumeCruise" title="Resume normal haul speed">
+                        <span>✔</span>
+                        <span>Resume Cruise</span>
+                    </button>
+                </div>
+            </div>
+        </section>
 
-</div><!-- /page-body -->
+        <!-- ========================================================
+             CENTER COLUMN: 3D SATELLITE MINE VIEW, VOICE & LOGS
+             ======================================================== -->
+        <section class="center-col-radar" aria-label="3D Satellite Mine and Voice Control">
 
-<!-- Fleet Operations JS -->
-<script src="js/fleet.js"></script>
+            <!-- Tactical Controls Bar -->
+            <div class="tactical-top-bar">
+                <div class="ttb-left">
+                    <div class="view-mode-switch" role="group" aria-label="Map View Mode">
+                        <button type="button" class="vms-btn active" id="btnView3D">🛰 3D Satellite Mine</button>
+                        <button type="button" class="vms-btn" id="btnView2D">📡 2D Radar</button>
+                    </div>
+                    <span class="ttb-sector-tag" id="satSourceBadge">SAT: LOADING ESRI Z16...</span>
+                </div>
 
-<!-- Offline Service Worker -->
-<script>
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-}
-</script>
+                <div class="ttb-controls">
+                    <div class="cam-preset-group" id="camPresetGroup">
+                        <button type="button" class="ctrl-btn-small active" data-cam="orbit" title="3D Pit Overview">Orbit</button>
+                        <button type="button" class="ctrl-btn-small" data-cam="follow" title="Chase Selected Truck">Follow</button>
+                        <button type="button" class="ctrl-btn-small" data-cam="top" title="Top-Down Satellite Map">Top</button>
+                        <button type="button" class="ctrl-btn-small" data-cam="cab" title="Inside Driver Cab">Cab</button>
+                        <button type="button" class="ctrl-btn-small" id="btnZoomIn" title="Zoom In">+</button>
+                        <button type="button" class="ctrl-btn-small" id="btnZoomOut" title="Zoom Out">−</button>
+                    </div>
 
+                    <button type="button" class="ctrl-btn-small" id="btnPauseSim">
+                        <span id="pauseIcon">⏸</span>
+                        <span id="pauseLabel">Pause</span>
+                    </button>
+
+                    <label class="ctrl-checkbox-label">
+                        <input type="checkbox" id="chkFogZone" checked>
+                        <span>Fog</span>
+                    </label>
+
+                    <button type="button" class="ctrl-btn-small" id="btnRockSpill" style="color: #fbbf24;">
+                        <span>⚠️ Rock Spill</span>
+                    </button>
+
+                    <button type="button" class="ctrl-btn-small" id="btnSpeedMultiplier" title="Simulation Speed">
+                        <span>1x</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D Satellite Terrain + 2D Radar Viewport -->
+            <div class="radar-map-container" id="radarMapContainer">
+                <div id="mine3DContainer" class="mine-3d-viewport"></div>
+                <canvas id="tacticalRadarCanvas" class="radar-canvas-view" style="display: none;"></canvas>
+
+                <!-- Left HUD Info Box -->
+                <div class="radar-hud-left">
+                    <div class="rhl-title">MINE GPS &amp; RADAR</div>
+                    <div class="rhl-val" id="hudCamLabel">3D SATELLITE • ORBIT</div>
+                    <div class="rhl-sub">22.1466°N, 85.4988°E &bull; 77 GHz</div>
+                </div>
+
+                <!-- Right HUD Info Box -->
+                <div class="radar-hud-right">
+                    <div class="rhl-title">V2V BROADCASTS</div>
+                    <div class="rhl-val">14 PKTS/SEC</div>
+                    <div class="rhl-sub">Drag to Rotate &bull; Click Truck</div>
+                </div>
+
+                <!-- Live Sensor Alert Overlay Banner -->
+                <div class="live-alert-banner" id="liveAlertBanner" role="status" aria-live="polite">
+                    <span class="lab-dot"></span>
+                    <span id="liveAlertText">DF-02 HIGH RISK: Dense Fog + Close Obstacle (18m) — Slow to 22 km/h</span>
+                </div>
+
+                <!-- Sectors Strip at Bottom -->
+                <div class="radar-sectors-strip">
+                    <span class="rss-item">SECTOR 1: PIT SHOVEL</span>
+                    <span class="rss-item">SECTOR 2: SWITCHBACK (FOG)</span>
+                    <span class="rss-item">SECTOR 3: PRIMARY CRUSHER</span>
+                </div>
+            </div>
+
+            <!-- Voice Assistant Widget -->
+            <div id="dashVoiceMount" class="dash-voice-mount"></div>
+
+            <!-- Bottom Console / Tabs -->
+            <div class="terminal-tabs-panel">
+                <div class="ttp-tab-bar">
+                    <button type="button" class="ttp-tab active" data-tab="v2v">
+                        <span>⚡</span>
+                        <span>Live V2V Radio</span>
+                    </button>
+                    <button type="button" class="ttp-tab" data-tab="blackbox">
+                        <span>📋</span>
+                        <span>Black Box Log</span>
+                    </button>
+                    <button type="button" class="ttp-tab" data-tab="diagnostics">
+                        <span>⚙</span>
+                        <span>ESP32 Diagnostics</span>
+                    </button>
+                </div>
+
+                <div class="ttp-content-area" id="terminalLogContainer"></div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================
+             RIGHT COLUMN: SELECTED CAB FEED & SENSORS
+             ======================================================== -->
+        <section class="right-col-telemetry" aria-label="Selected Vehicle Sensors">
+
+            <!-- Cab Feed Card -->
+            <div class="cab-feed-panel">
+                <div class="cab-feed-header">
+                    <div class="cfh-title">
+                        <span>📷</span>
+                        <span>CAB VISION: <strong id="selectedCabLabel">DF-02</strong></span>
+                    </div>
+                    <span class="risk-badge high" id="selectedRiskBadge">HIGH</span>
+                </div>
+
+                <div class="cab-vision-box">
+                    <canvas id="cabVisionCanvas" class="cab-canvas-view"></canvas>
+                    <div class="cab-status-strip">
+                        <div class="rec-indicator">
+                            <span class="rec-dot"></span>
+                            <span>REC &bull; ESP32-CAM</span>
+                        </div>
+                        <div class="fps-indicator">24.8 FPS</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Telemetry 1: Speed vs Safe Speed -->
+            <div class="telemetry-card">
+                <div class="tc-header-row">
+                    <span class="tc-label">Safe Speed vs Current Speed</span>
+                    <button type="button" class="tc-help-link" data-open-guide="true" title="Explain distance &amp; speed sensors">What's this?</button>
+                </div>
+
+                <div class="tc-speed-readout">
+                    <span class="big-speed-num" id="currentSpeedVal">44</span>
+                    <span class="speed-unit-sub">KM/H NOW</span>
+                </div>
+
+                <div class="speed-advisory-pill" id="speedAdvisoryBanner">
+                    RECOMMENDED: 22 KM/H (-22 OVER)
+                </div>
+
+                <div class="braking-distance-row">
+                    <span>Stopping Distance vs Obstacle</span>
+                    <span class="braking-danger-text" id="brakingDistText">38.9m / 18m Clear</span>
+                </div>
+
+                <div class="braking-progress-track">
+                    <div class="braking-progress-fill" id="brakingProgressBar"></div>
+                </div>
+            </div>
+
+            <!-- Telemetry 2: IMU Inclinometer & Ramp Tilt -->
+            <div class="telemetry-card">
+                <div class="tc-header-row">
+                    <span class="tc-label">Slope Tilt &amp; Shock (MPU-6050 + SW-420)</span>
+                    <button type="button" class="tc-help-link" data-open-guide="true" title="Explain tilt &amp; vibration sensors">?</button>
+                </div>
+
+                <div class="gyro-card-body">
+                    <div class="gyro-gauge-circle">
+                        <canvas id="gyroHorizonCanvas" class="gyro-horizon-canvas"></canvas>
+                    </div>
+
+                    <div class="gyro-metrics-list">
+                        <div class="gml-line">PITCH (Slope): <strong id="imuPitchVal">+8.4°</strong></div>
+                        <div class="gml-line">ROLL (Side): <strong id="imuRollVal">-2.8°</strong></div>
+                        <div class="gml-line">SHOCK: <strong class="gml-green" id="imuShockVal">0.12 G</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Telemetry 3: Atmospheric Sensors -->
+            <div class="telemetry-card">
+                <div class="tc-header-row">
+                    <span class="tc-label">Air &amp; Fog Sensors (LDR + DHT11 + MQ-2)</span>
+                    <button type="button" class="tc-help-link" data-open-guide="true" title="Explain air &amp; fog sensors">?</button>
+                </div>
+
+                <div class="atmo-2x2-grid">
+                    <div class="atmo-mini-card">
+                        <span class="amc-label">Light / Fog</span>
+                        <span class="amc-val" id="atmoLuxVal">118 lx</span>
+                    </div>
+                    <div class="atmo-mini-card">
+                        <span class="amc-label">Temperature</span>
+                        <span class="amc-val" id="atmoTempVal">24.6 °C</span>
+                    </div>
+                    <div class="atmo-mini-card">
+                        <span class="amc-label">Humidity</span>
+                        <span class="amc-val" id="atmoHumidityVal">91.2 %RH</span>
+                    </div>
+                    <div class="atmo-mini-card">
+                        <span class="amc-label">Gas / Smoke</span>
+                        <span class="amc-val alert" id="atmoDustVal">440 ppm</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Scripts (Local Offline-First Bundle) -->
+    <script src="lib/three.min.js"></script>
+    <script src="lib/OrbitControls.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/components-guide.js"></script>
+    <script src="js/voice-assistant.js"></script>
+    <script src="js/mine-3d.js"></script>
+    <script src="js/dashboard-app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
+                    console.log('[DEEPFOG] Service worker active:', reg.scope);
+                }).catch((err) => {
+                    console.log('[DEEPFOG] Service worker note:', err);
+                });
+            });
+        }
+    </script>
 </body>
 </html>

@@ -3,14 +3,22 @@
  * Ensures 100% offline availability in open-pit mine environments.
  */
 
-const CACHE_NAME = 'deepfog-v3-offline-v1';
+const CACHE_NAME = 'deepfog-v3-offline-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './dashboard.html',
   './manifest.json',
+  './icon.svg',
   './css/style.css',
-  './js/fleet.js',
+  './lib/three.min.js',
+  './lib/OrbitControls.js',
+  './js/audio.js',
+  './js/components-guide.js',
+  './js/voice-assistant.js',
+  './js/mine-3d.js',
+  './js/hero.js',
+  './js/dashboard-app.js',
   './fonts/fonts.css',
   './fonts/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZg.ttf',
   './fonts/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf',
@@ -54,7 +62,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = event.request.url;
-  // Bypass API and WebSocket traffic
+  // Bypass live API and WebSocket traffic
   if (url.includes('/api/') || url.includes('/ws')) return;
 
   event.respondWith(
@@ -62,7 +70,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          if (response && response.status === 200 && (response.type === 'basic' || response.type === 'cors')) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
